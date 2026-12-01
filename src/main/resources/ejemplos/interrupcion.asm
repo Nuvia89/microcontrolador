@@ -10,7 +10,9 @@ handler:
         LDI  r17, 0x77          ; palabra 1: VECTOR INT0
         RETI                    ; palabra 2: vuelve y re-habilita I
 
-inicio: SEI                     ; habilita interrupciones globales
+inicio: LDI  r18, 0x03          ; ISC01=1, ISC00=1 → flanco de subida
+        OUT  EICRA, r18         ; configura INT0 (antes de SEI)
         SBI  EIMSK, 0           ; habilita INT0
+        SEI                     ; habilita interrupciones globales
         LDI  r16, 0x01
 bucle:  RJMP bucle              ; espera el flanco aquí
