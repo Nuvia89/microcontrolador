@@ -1,0 +1,9 @@
+# Workspace for microcontrolador project
+# Created on Thu Nov 26 2026
+
+# Environment variables for running the project
+export PATH="$HOME/.local/opt/apache-maven-3.9.16/bin:$PATH"
+export DISPLAY=:0
+
+# Optional: Set MAVEN_OPTS for better memory usage
+export MAVEN_OPTS="-Xmx2g -Xms1g"

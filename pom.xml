@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Práctica 3: Simulador de un controlador (Microchip AVR ATmega328P)
+  Tecnología: Java 17+, JavaFX, Maven, JUnit 5.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>mx.uv.practica3</groupId>
+    <artifactId>simulador-controlador</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>Simulador de un Controlador - ATmega328P</name>
+    <description>
+        Simulador en Java/JavaFX de un microcontrolador Microchip AVR ATmega328P:
+        captura, escritura y procesamiento de señales.
+    </description>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- El plan pide Java 17 o superior: compilamos para 17 y ejecutamos en el JDK instalado. -->
+        <maven.compiler.release>17</maven.compiler.release>
+        <javafx.version>25.0.2</javafx.version>
+        <junit.version>5.11.4</junit.version>
+        <main.class>simulador.ui.AplicacionPrincipal</main.class>
+    </properties>
+
+    <dependencies>
+        <!-- JavaFX: controles (arrastra base + graphics de forma transitiva) -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <!-- JUnit 5 para las pruebas unitarias, de integración y de sistema -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <release>17</release>
+                </configuration>
+            </plugin>
+
+            <!-- surefire ejecuta las pruebas JUnit 5 con "mvn test" -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+            </plugin>
+
+            <!-- Permite lanzar la interfaz con "mvn javafx:run" -->
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>${main.class}</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

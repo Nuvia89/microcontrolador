@@ -1,0 +1,1019 @@
+% !TeX program = xelatex
+% =====================================================================
+%  Práctica 3 — Simulador de un controlador (ATmega328P)
+%  Reporte Fase 8. Basado en la plantilla UV (3921_Documento).
+%  Compilar dos veces con xelatex (índice y referencias).
+% =====================================================================
+\documentclass[11pt,letterpaper,oneside]{article}
+
+% ---------- Codificación e idioma ----------
+% inputenc y fontenc NO se usan con XeLaTeX (maneja UTF-8 de forma nativa)
+\usepackage[spanish,es-tabla]{babel}
+
+% ---------- Tipografía estilo plantilla UV ----------
+\usepackage{mathptmx}                 % Times-like body text
+\usepackage[scaled=0.92]{helvet}      % Helvetica-like (sustituye Gill Sans en títulos)
+
+% ---------- Geometría (acorde a la plantilla UV) ----------
+\usepackage[
+  letterpaper,
+  top=2.5cm,
+  bottom=2.5cm,
+  left=3cm,
+  right=2.5cm,
+  headheight=15pt
+]{geometry}
+
+% ---------- Interlineado 21 pts (aprox. 1.5) ----------
+\usepackage{setspace}
+\setstretch{1.4}
+
+% ---------- Paquetes auxiliares ----------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{hyperref}
+
+% ---------- Colores institucionales (azul y verde UV) ----------
+\definecolor{uvblue}{RGB}{30,89,150}
+\definecolor{uvgreen}{RGB}{80,165,86}
+\definecolor{uvgray}{RGB}{90,90,90}
+\definecolor{lightbg}{RGB}{245,247,250}
+
+% ---------- Hipervínculos ----------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=uvblue,
+  citecolor=uvblue,
+  urlcolor=uvblue,
+  pdftitle={Práctica 3. Implementación de un simulador de un controlador},
+  pdfauthor={Yadid Asiel Soto Hernández, Jose de Jesus Berman Islas, Miguel Alejandro Damian Bumas - Universidad Veracruzana}
+}
+
+% ---------- Estilo de títulos (Gill Sans-like + uvblue) ----------
+\titleformat{\section}
+  {\sffamily\Large\bfseries\color{uvblue}}
+  {\thesection.}{0.6em}{}
+\titleformat{\subsection}
+  {\sffamily\large\bfseries\color{uvblue!85!black}}
+  {\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}
+  {\sffamily\normalsize\bfseries\color{uvgray}}
+  {\thesubsubsection}{0.4em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.8em}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.5em}
+\titlespacing*{\subsubsection}{0pt}{0.9em}{0.4em}
+
+% ---------- Encabezado y pie de página estilo UV ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyfoot[L]{\footnotesize\color{uvgray}\itshape ``Lis de Veracruz: Arte, Ciencia, Luz''}
+\fancyfoot[R]{\footnotesize\color{uvblue}\textbf{www.uv.mx}}
+\fancyfoot[C]{\footnotesize\color{uvgray}\thepage}
+
+% ---------- Cajas de información ----------
+\newtcolorbox{infobox}[1][]{
+  colback=lightbg,
+  colframe=uvblue,
+  boxrule=0.4pt,
+  arc=2pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,
+  fonttitle=\sffamily\bfseries\color{white},
+  coltitle=white,
+  colbacktitle=uvblue,
+  #1
+}
+
+\newtcolorbox{requisito}[1][]{
+  enhanced,
+  colback=lightbg,
+  colframe=uvgreen!75!black,
+  boxrule=0.4pt,
+  arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  #1
+}
+
+% ---------- Listings para código ----------
+% Lenguaje ensamblador AVR (subconjunto implementado en Ensamblador.java)
+\lstdefinelanguage{avrasm}{
+  morekeywords={LDI,MOV,ANDI,ORI,SUBI,CPI,LDS,STS,PUSH,POP,IN,OUT,
+                ADD,ADC,SUB,SBC,AND,OR,EOR,CP,CPC,INC,DEC,COM,NEG,SWAP,
+                LSL,LSR,ASR,ROL,ROR,SBI,CBI,SBIS,SBIC,SBRS,SBRC,
+                RJMP,RCALL,JMP,CALL,RET,RETI,BSET,BCLR,BRBS,BRBC,
+                BRNE,BREQ,SEI,CLI,NOP,ILL,
+                r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10,r11,r12,r13,r14,r15,
+                r16,r17,r18,r19,r20,r21,r22,r23,r24,r25,r26,r27,r28,r29,r30,r31},
+  morecomment=[l]{;},
+  morestring=[b]",
+  sensitive=true
+}
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{uvblue}\bfseries,
+  commentstyle=\color{uvgreen!60!black}\itshape,
+  stringstyle=\color{red!70!black},
+  numbers=left,
+  numberstyle=\tiny\color{uvgray},
+  numbersep=8pt,
+  frame=single,
+  framerule=0.3pt,
+  rulecolor=\color{uvgray!40},
+  backgroundcolor=\color{lightbg},
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b,
+  xleftmargin=12pt,
+  xrightmargin=4pt,
+  aboveskip=10pt,
+  belowskip=10pt
+}
+
+% ---------- Pie de figura ----------
+\captionsetup{font=small,labelfont={bf,sf,color=uvblue},labelsep=period,
+              format=plain,justification=centering}
+
+% ---------- Comando: figura centrada con marco ----------
+\newcommand{\figura}[3][0.85\textwidth]{%
+  \begin{figure}[H]
+    \centering
+    \fbox{\includegraphics[width=#1]{#2}}
+    \caption{#3}
+  \end{figure}
+}
+
+% ---------- Comando: captura con verificación de existencia ----------
+% Si la imagen no existe, muestra un recuadro con "Captura pendiente: archivo"
+\newcommand{\captura}[3][0.85\textwidth]{%
+  \IfFileExists{imagenes/#2}{%
+    \figura[#1]{imagenes/#2}{#3}%
+  }{%
+    \begin{figure}[H]
+      \centering
+      \fbox{\parbox[c][3.5cm][c]{0.75\textwidth}{%
+        \centering\sffamily\color{uvgray} Captura pendiente: #2}}
+      \caption{#3 (imagen pendiente)}
+    \end{figure}
+  }%
+}
+
+% =============================================================
+%                          DOCUMENTO
+% =============================================================
+\begin{document}
+
+% =====================================================================
+%  PORTADA: se genera por separado (Word -> PDF) y se pega ANTES de este
+%  archivo; por eso el indice inicia en la pagina 2 con numeracion romana.
+% =====================================================================
+
+% ============== ÍNDICE ==============
+\pagenumbering{roman}
+\setcounter{page}{2}
+{\sffamily
+  \renewcommand{\contentsname}{\color{uvblue}\Large\bfseries Índice}
+  \tableofcontents
+}
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =============================================================
+%                       1. INTRODUCCIÓN
+% =============================================================
+\section{Introducción}
+
+\subsection{Objetivo de la práctica}
+
+El objetivo de esta práctica es implementar, en software, un simulador completo
+de un controlador: un programa capaz de ensamblar código en lenguaje
+ensamblador, cargarlo en una memoria Flash ficticia, ejecutarlo instrucción por
+instrucción siguiendo el ciclo de vida de una CPU real y exponer de forma
+observable su estado (registros, banderas, memoria, puertos de entrada/salida e
+interrupciones) mediante una interfaz gráfica. El simulador debe incluir las
+cuatro piezas mínimas de cualquier controlador: la clase que orquesta la
+ejecución, la unidad de almacenamiento, la unidad aritmético-lógica y el
+bloque de puertos de E/S, todo apoyado en un conjunto de pruebas que verifique
+su comportamiento y en la evidencia de ejecución de programas reales.
+
+\subsection{Por qué estudiar procesadores y desarrollar uno desde cero}
+
+Estudiar procesadores no es aprender una lista de instrucciones: es comprender
+el mecanismo que sostiene todo el software. Un programador que nunca ha
+construido el ciclo \textit{fetch--decode--execute} usa lenguajes de alto nivel
+sin poder explicar por qué una operación cuesta más que otra, por qué una
+variable \texttt{volatile} cambia el resultado o por qué una interrupción puede
+dejar un programa en un estado inconsistente. Desarrollar uno desde cero obliga
+a tomar cada decisión que un diseñador comercial toma por nosotros: qué guardo
+en registros y qué en memoria, cómo codifico cada instrucción en 16 bits, qué
+banderas actualizo y cómo se propagan los acarreos. Ese ejercicio convierte
+conceptos abstractos de la teoría de la computación en mecanismos que el
+estudiante puede ejecutar, depurar y ver en pantalla.
+
+\subsection{Por qué un ITC debe conocer el diseño, las funciones y los usos de
+un procesador}
+
+Un ingeniero en Tecnologías de la Información (ITC) trabaja siempre \textit{sobre}
+procesadores: optimiza código, depura aplicaciones, configura sistemas
+embebidos, integra dispositivos IoT y decide entre arquitecturas. Quien no
+conoce el diseño de un procesador toma esas decisiones a ciegas. Conocer sus
+funciones (ejecución secuencial, manejo de E/S, interrupciones, temporizadores,
+conversión analógico-digital) y sus usos (desde un sensor hasta un sistema de
+tiempo real) permite diagnosticar problemas que de otra forma parecerían
+misteriosos: un pin que no responde, una lectura del ADC inestable, una
+interrupción que nunca llega.
+
+Al implementar el simulador de un procesador \textbf{real}, el alumno gana
+además algo que ningún esquema simplificado da: la certeza de que lo que
+aprendió es transferible. El ATmega328P es el microcontrolador de la placa
+Arduino Uno, uno de los más usados en la industria y en la educación; el mapa
+de memoria, los registros \texttt{DDR/PORT/PIN}, el ADC, las banderas de
+\texttt{SREG} y las codificaciones de 16 bits que se implementan aquí son
+literalmente los del chip real, documentados en el \textit{AVR Instruction Set
+Manual} (DS40002198A). Lo que el estudiante construye en la práctica es una
+versión ejecutable del conocimiento que usará con un hardware real.
+
+\subsection{Por qué implementar el controlador en software (simulador)}
+
+Implementar el controlador como software en lugar de comprar hardware o usar
+una plataforma ajena ofrece ventajas concretas y verificables:
+
+\begin{enumerate}[leftmargin=1.4cm]
+  \item \textbf{Costo cero.} No se requiere placa, componentes ni licencias: basta
+        un computador con Java y Maven. El mismo simulador corre en cualquier
+        laboratorio de la universidad.
+  \item \textbf{Depuración visible de registros y banderas.} En el hardware real
+        hay que mirar señales con un osciloscopio o leer documentación; aquí
+        los 32 registros, las 8 banderas de \texttt{SREG}, el puntero de pila y
+        la SRAM se muestran en pantalla actualizándose con cada instrucción.
+  \item \textbf{Seguridad ante errores.} Un programa con fallas no quema
+        componentes ni daña una placa: el simulador se detiene con un mensaje
+        legible y el alumno puede reiniciar cuantas veces quiera.
+  \item \textbf{Repetibilidad.} Cada ejecución parte del mismo estado inicial,
+        por lo que los resultados son comparables entre estudiantes y entre
+        corridas; la bitácora de ejecución (102 filas en la evidencia) permite
+        reproducir cualquier resultado.
+  \item \textbf{Comparación con otras herramientas.} Frente a Tinkercad,
+        Velxio y Wokwi, que simulan placas y componentes pero no muestran el
+        interior de la CPU, este simulador permite ver a la vez el circuito
+        \textit{y} el estado interno del procesador: la misma instrucción se
+        observa en la consola, en los registros y en los pines. Es una
+        complementación, no una sustitución: las tres plataformas son útiles
+        para diseñar circuitos, mientras que la nuestra sirve para entender
+        qué hace el microcontrolador dentro de ese circuito.
+\end{enumerate}
+
+\subsection{Microcontrolador elegido: Microchip AVR ATmega328P}
+
+El microcontrolador seleccionado es el \textbf{Microchip AVR ATmega328P}, el
+chip de la placa Arduino Uno. Los motivos de la elección (Paso 1 de la
+práctica) son:
+
+\begin{itemize}[leftmargin=1.4cm]
+  \item Es el microcontrolador de referencia del curso: su conjunto de
+        instrucciones es reducido (32 registros, arquitectura RISC de 8 bits)
+        y está completo en el documento oficial \textbf{AVR Instruction Set
+        Manual DS40002198A}, usado como fuente de verdad para las codificaciones
+        de 16 bits y para el comportamiento de las banderas de \texttt{SREG}.
+  \item Su arquitectura es representativa: memoria Flash de 16384 palabras de
+        16 bits, 2 KB de SRAM, 1 KB de EEPROM, 3 puertos de E/S (B, C y D),
+        temporizador Timer0, interrupciones externas (INT0/INT1) y un
+        convertidor analógico-digital de 10 bits: todo lo necesario para la
+        práctica sin complejidades excesivas.
+  \item Es ampliamente documentado y usado en la industria, por lo que el
+        conocimiento adquirido es directamente aplicable a proyectos reales.
+  \item Su set de instrucciones permite representar cada instrucción en una
+        sola palabra de 16 bits (dos en el caso de \texttt{LDS}/\texttt{STS}/
+        \texttt{JMP}/\texttt{CALL}), lo que hace posible mostrar en pantalla el
+        código máquina junto al ensamblador.
+\end{itemize}
+
+Frente a las otras cuatro opciones que ofrece el enunciado, la elección queda
+así (comparación detallada en \texttt{docs/justificacion\_controlador.md}):
+
+\begin{itemize}[leftmargin=1.4cm]
+  \item \textbf{PIC (PIC16F/PIC18F):} también de 8 bits, pero su E/S y sus
+        registros están divididos en bancos (\texttt{STATUS.RP0/RP1}) y sus
+        instrucciones miden 14 bits, lo que complica el decodificador sin
+        aportar al objetivo de la práctica.
+  \item \textbf{SAM (ARM Cortex-M0+):} 32 bits con conjunto Thumb-2,
+        NVIC anidada y árbol de relojes: simularlo correctamente exige mucho
+        más trabajo del que aquí se necesita.
+  \item \textbf{STM32 (Cortex-M3):} mismos inconvenientes anteriores más un
+        árbol de periféricos enorme (RCC, AHB/APB con habilitaciones de reloj),
+        donde un mínimo error deja ``muerto'' un periférico.
+  \item \textbf{8051:} modelo de E/S cuasi-bidireccional (sin \texttt{DDRx}),
+        memoria por bancos y sin convertidor analógico-digital: el ejercicio
+        del potenciómetro necesitaría un conversor externo.
+\end{itemize}
+
+% =============================================================
+%              2. DISEÑO Y ARQUITECTURA DEL SOFTWARE
+% =============================================================
+\section{Diseño y arquitectura del software}
+
+Esta sección resume la arquitectura definida en \texttt{docs/diseno.md}
+(Pasos 2 y 3 de la práctica).
+
+\subsection{Paquetes del proyecto}
+
+El código se organiza en un paquete base \texttt{simulador} con ocho
+subpaquetes, cada uno con una responsabilidad única:
+
+\begin{center}
+\begin{tabular}{|>{\sffamily}l|p{0.55\textwidth}|}
+\hline
+\textbf{Paquete} & \textbf{Contenido} \\
+\hline
+\texttt{simulador.controlador} & \texttt{Controlador}, \texttt{PasoEjecucion}: ciclo fetch--decode--execute \\
+\hline
+\texttt{simulador.cpu} & \texttt{Ensamblador}, \texttt{Decodificador}, \texttt{Instruccion}, \texttt{OpCode} \\
+\hline
+\texttt{simulador.procesamiento} & \texttt{ProcesamientoSenales}: ALU y banderas de \texttt{SREG} \\
+\hline
+\texttt{simulador.almacenamiento} & \texttt{AlmacenamientoDatos}, \texttt{RegistroMapeado}: Flash, registros, E/S, SRAM, EEPROM \\
+\hline
+\texttt{simulador.puertos} & \texttt{PuertosEntradaSalida}, \texttt{ObservadorPuertos} \\
+\hline
+\texttt{simulador.ui} & \texttt{AplicacionPrincipal}, \texttt{PanelDepuracion} (JavaFX) \\
+\hline
+\texttt{simulador.ui.circuito} & \texttt{Circuito}, \texttt{ResolvedorCircuito}, \texttt{Lienzo}, \texttt{Paleta}: editor de circuito interactivo \\
+\hline
+\texttt{simulador.util} & \texttt{Hex}, \texttt{LoggerEjecucion}, \texttt{EjecutorConsola} \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Arquitectura por capas}
+
+El diagrama siguiente muestra las dependencias entre capas (las flechas sólo
+apuntan hacia abajo; ninguna clase del modelo importa JavaFX):
+
+\begin{center}
+\colorbox{lightbg}{\fcolorbox{uvblue}{white}{\parbox{0.86\textwidth}{%
+  \sffamily\bfseries\color{uvblue} simulador.ui\ \ y\ \ simulador.ui.circuito\\[2pt]
+  \mdseries\normalsize\color{black} AplicacionPrincipal · PanelDepuracion · Circuito · ResolvedorCircuito · Lienzo · Paleta · DibujanteCircuito}}}
+\\[6pt]
+$\downarrow$\\[6pt]
+\colorbox{lightbg}{\fcolorbox{uvblue}{white}{\parbox{0.86\textwidth}{%
+  \sffamily\bfseries\color{uvblue} simulador.controlador\\[2pt]
+  \mdseries\normalsize\color{black} Controlador (fetch--decode--execute) · PasoEjecucion}}}
+\\[6pt]
+$\downarrow$\\[6pt]
+\begin{tabular}{ccc}
+\colorbox{lightbg}{\fcolorbox{uvblue}{white}{\parbox{0.27\textwidth}{\centering\sffamily\bfseries\color{uvblue} simulador.cpu\\ \mdseries\normalsize\color{black} Ensamblador · Decodificador}}} &
+\colorbox{lightbg}{\fcolorbox{uvblue}{white}{\parbox{0.27\textwidth}{\centering\sffamily\bfseries\color{uvblue} simulador.procesamiento\\ \mdseries\normalsize\color{black} ProcesamientoSenales}}} &
+\colorbox{lightbg}{\fcolorbox{uvblue}{white}{\parbox{0.27\textwidth}{\centering\sffamily\bfseries\color{uvblue} simulador.puertos\\ \mdseries\normalsize\color{black} PuertosEntradaSalida}}}
+\end{tabular}
+\\[6pt]
+$\downarrow$\\[6pt]
+\colorbox{lightbg}{\fcolorbox{uvblue}{white}{\parbox{0.86\textwidth}{%
+  \sffamily\bfseries\color{uvblue} simulador.almacenamiento\\[2pt]
+  \mdseries\normalsize\color{black} AlmacenamientoDatos (Flash · registros · E/S · SRAM · EEPROM) · RegistroMapeado}}}
+\\[6pt]
+$\downarrow$\\[6pt]
+\colorbox{lightbg}{\fcolorbox{uvblue}{white}{\parbox{0.86\textwidth}{%
+  \sffamily\bfseries\color{uvblue} simulador.util\\[2pt]
+  \mdseries\normalsize\color{black} Hex · LoggerEjecucion · EjecutorConsola}}}
+\end{center}
+
+\textbf{Regla de dependencias:} la UI conoce al \texttt{Controlador}; el
+\texttt{Controlador} conoce a \texttt{puertos}, \texttt{procesamiento},
+\texttt{almacenamiento} y \texttt{cpu}; \texttt{puertos} sólo conoce a
+\texttt{almacenamiento}. Ninguna clase del modelo importa \texttt{javafx.*},
+por eso las 156 pruebas corren en modo \textit{headless} (sin ventana gráfica).
+
+\subsection{Las cuatro clases exigidas}
+
+\begin{infobox}[title={\sffamily\textbf{Controlador} — simulador.controlador.Controlador}]
+Orquesta el ciclo de vida completo de la CPU: carga el programa en la Flash,
+ejecuta el ciclo \textbf{fetch--decode--execute} paso a paso, atiende
+interrupciones pendientes (INT0 y Timer0 OVF) cuando la bandera I está
+habilitada, gestiona la pila (PUSH/POP/RCALL/RET/RETI), detecta errores de
+ejecución y se detiene con un mensaje legible en lugar de lanzar excepciones.
+Cada paso produce un \texttt{PasoEjecucion} que la interfaz muestra en la
+consola y que el \texttt{LoggerEjecucion} archiva como evidencia.
+\end{infobox}
+
+\begin{infobox}[title={\sffamily\textbf{PuertosEntradaSalida} — simulador.puertos.PuertosEntradaSalida}]
+Administra los tres puertos de E/S (B, C y D) con sus registros
+\texttt{DDR} (dirección), \texttt{PORT} (latch de salida) y \texttt{PIN}
+(lectura), el ADC (ADMUX, ADCSRA, ADCL/ADCH), el Timer0 y las interrupciones
+externas. Implementa el modelo de señales: \texttt{escribirSenalExterna} y
+\texttt{escribirSenalAnalogica} empujan hacia la CPU lo que ocurre en el
+circuito, y \texttt{agregarObservador} notifica a la interfaz cada cambio
+real, sin hilos ni temporizadores en la lógica del modelo.
+\end{infobox}
+
+\begin{infobox}[title={\sffamily\textbf{ProcesamientoSenales} — simulador.procesamiento.ProcesamientoSenales}]
+Unidad aritmético-lógica (ALU) y registro de estado. Implementa suma con
+acarreo, resta con préstamo, operaciones lógicas, desplazamientos y rotaciones,
+incremento/decremento, complemento y \texttt{SWAP}, calculando en cada
+operación las banderas \textbf{C, Z, N, V, H, S, T e I} según las reglas del
+manual AVR. Es una clase pura (sin estado de memoria ni de puertos), lo que
+permite probarla de forma aislada.
+\end{infobox}
+
+\begin{infobox}[title={\sffamily\textbf{AlmacenamientoDatos} — simulador.almacenamiento.AlmacenamientoDatos}]
+Unidad de almacenamiento única: 32 registros generales (0x00--0x1F), espacio
+de E/S (0x20--0xFF) con los periféricos mapeados mediante
+\texttt{RegistroMapeado}, SRAM de 2 KB (0x100--0x8FF) con el puntero de pila
+iniciando en 0x8FF, Flash de 16384 palabras de 16 bits y EEPROM de 1024 bytes.
+Los accesos a registros mapeados reaccionan inmediatamente (leer/escribir con
+efecto), de modo que \texttt{OUT}, \texttt{IN}, \texttt{LDS} y \texttt{STS}
+ven siempre el estado real de los periféricos.
+\end{infobox}
+
+\subsection{Mapa de memoria}
+
+\begin{center}
+\begin{tabular}{|c|c|p{0.45\textwidth}|}
+\hline
+\textbf{Rango} & \textbf{Tamaño} & \textbf{Contenido} \\
+\hline
+0x0000--0x001F & 32 B & Registros generales r0--r31 (espejo) \\
+\hline
+0x0020--0x005F & 64 B & E/S: \texttt{PINB/DDRB/PORTB} (0x23/0x24/0x25),
+  \texttt{PIND/DDRD/PORTD} (0x29/0x2A/0x2B), \texttt{EIMSK}=0x3D,
+  \texttt{SREG}=0x5F, \texttt{SPL}=0x5D, \texttt{SPH}=0x5E \\
+\hline
+0x0060--0x00FF & 160 B & E/S extendida: \texttt{EICRA}=0x69, \texttt{TIMSK0}=0x6E,
+  \texttt{ADCL}=0x78, \texttt{ADCH}=0x79, \texttt{ADCSRA}=0x7A, \texttt{ADMUX}=0x7C \\
+\hline
+0x0100--0x08FF & 2048 B & SRAM; SP inicia en 0x8FF (hacia abajo) \\
+\hline
+Flash & 16384 palabras & Programa de 16 bits; vectores en 0 (RESET), 1 (INT0), 8 (Timer0 OVF) \\
+\hline
+EEPROM & 1024 B & Datos no volátiles \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Conjunto de instrucciones}
+
+El ensamblador y el decodificador comparten el enumerado \texttt{OpCode},
+de modo que el código máquina y el texto ensamblador siempre coinciden:
+
+\begin{center}
+\begin{tabular}{|>{\sffamily\bfseries}p{0.32\textwidth}|p{0.54\textwidth}|}
+\hline
+Grupo & Instrucciones \\
+\hline
+Transferencia e inmediatos & \texttt{NOP LDI MOV ANDI ORI SUBI CPI LDS STS PUSH POP IN OUT} \\
+\hline
+Aritmético-lógicas & \texttt{ADD ADC SUB SBC AND OR EOR CP CPC} \\
+\hline
+Un operando & \texttt{INC DEC COM NEG SWAP LSL LSR ASR ROL ROR} \\
+\hline
+Bits en E/S & \texttt{SBI CBI SBIS SBIC SBRS SBRC} \\
+\hline
+Saltos y control & \texttt{RJMP RCALL JMP CALL RET RETI BSET BCLR BRBS BRBC}
+  (alias \texttt{BRNE BREQ SEI CLI}) \\
+\hline
+\end{tabular}
+\end{center}
+
+Cada instrucción ocupa una palabra de 16 bits, salvo \texttt{LDS},
+\texttt{STS}, \texttt{JMP} y \texttt{CALL}, que ocupan dos (PC += 2).
+
+\subsection{Editor de circuito interactivo}
+
+El paquete \texttt{simulador.ui.circuito} añade un editor estilo
+Tinkercad/Wokwi: paleta de componentes (LED, botón, interruptor,
+potenciómetro, resistencia, display de 7 segmentos, VCC y GND), colocación
+por clic o arrastre, cableado clic-a-clic entre terminales, mover/seleccionar/
+eliminar, zoom y ejemplos que colocan su circuito automáticamente.
+\texttt{ResolvedorCircuito} calcula con \textit{union-find} el nivel lógico de
+cada red y lo aplica al micro (\texttt{escribirSenalExterna},
+\texttt{escribirSenalAnalogica}) y a los componentes (LED encendido, dígito del
+display, etiquetas), generando advertencias cuando falta alimentación.
+Sólo \texttt{Lienzo}, \texttt{Paleta} y \texttt{DibujanteCircuito} importan
+JavaFX; el resto es Java puro y está cubierto por 11 pruebas en
+\texttt{CircuitoTest}.
+
+% =============================================================
+%                 3. EVIDENCIA DE EJECUCIÓN
+% =============================================================
+\section{Evidencia de ejecución}
+
+\subsection{Bitácora real de ejecución}
+
+La tabla siguiente muestra, para cada uno de los ocho programas de ejemplo, un
+fragmento representativo de su bitácora. Los datos provienen íntegramente del
+\texttt{LoggerEjecucion} (generador \texttt{simulador.util.EjecutorConsola});
+ninguna fila fue escrita a mano. La tabla completa (102 filas) está en el
+Anexo A y en \texttt{docs/evidencia\_ejecucion.md}.
+
+\begin{longtable}{p{0.48\textwidth}p{0.42\textwidth}}
+\hline
+\textbf{Línea de código a ejecutar} & \textbf{Resultado del simulador} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Línea de código a ejecutar} & \textbf{Resultado del simulador} \\
+\hline
+\endhead
+\endfoot
+
+\multicolumn{2}{l}{\textbf{\texttt{parpadeo.asm} — 14 pasos, PC final 0x0002}} \\
+\hline
+\texttt{LDI r16, 0x01} (PC=0x0000, word 0xE001) & r16 $\leftarrow$ 0x01 \\
+\texttt{SBI DDRB, 0} (PC=0x0001, word 0x9A20) & DDRB[0] $\leftarrow$ 1 (0x01) \\
+\texttt{OUT PORTB, r16} (PC=0x0002, word 0xB905) & PORTB $\leftarrow$ 0x01 (00000001) \\
+\texttt{LDI r17, 0x00} (PC=0x0003, word 0xE010) & r17 $\leftarrow$ 0x00 \\
+\texttt{RJMP ciclo} (PC=0x0005, word 0xCFFC) & salta a 0x0002 \\
+\hline
+
+\multicolumn{2}{l}{\textbf{\texttt{contador.asm} — 10 pasos, PC final 0x000B}} \\
+\hline
+\texttt{LDI r16, 0x0F} (PC=0x0000, word 0xE00F) & r16 $\leftarrow$ 0x0F \\
+\texttt{OUT DDRB, r16} (PC=0x0001, word 0xB904) & DDRB $\leftarrow$ 0x0F (00001111) \\
+\texttt{LDI r17, 0x00} (PC=0x0002, word 0xE010) & r17 $\leftarrow$ 0x00 \\
+\texttt{INC r17} (PC=0x0003, word 0x9513) & 0x01 (00000001) C=0 Z=0 N=0 V=0 H=0 S=0 T=0 I=0 \\
+\texttt{ANDI r17, 0x0F} (PC=0x0004, word 0x701F) & 0x01 (00000001) C=0 Z=0 N=0 V=0 H=0 S=0 T=0 I=0 \\
+\hline
+
+\multicolumn{2}{l}{\textbf{\texttt{semaforo.asm} — 10 pasos, PC final 0x000F}} \\
+\hline
+\texttt{SBI DDRB, 0} (PC=0x0000, word 0x9A20) & DDRB{[}0{]} $\leftarrow$ 1 (0x01) \\
+\texttt{SBI DDRB, 1} (PC=0x0001, word 0x9A21) & DDRB{[}1{]} $\leftarrow$ 1 (0x03) \\
+\texttt{SBI DDRB, 2} (PC=0x0002, word 0x9A22) & DDRB{[}2{]} $\leftarrow$ 1 (0x07) \\
+\texttt{LDI r16, 0x01} (PC=0x0003, word 0xE001) & r16 $\leftarrow$ 0x01 \\
+\texttt{OUT PORTB, r16} (PC=0x0004, word 0xB905) & PORTB $\leftarrow$ 0x01 (00000001) \\
+\hline
+
+\multicolumn{2}{l}{\textbf{\texttt{display.asm} — 8 pasos, PC final 0x000D}} \\
+\hline
+\texttt{LDI r16, 0x0F} (PC=0x0000, word 0xE00F) & r16 $\leftarrow$ 0x0F \\
+\texttt{OUT DDRC, r16} (PC=0x0001, word 0xB907) & DDRC $\leftarrow$ 0x0F (00001111) \\
+\texttt{LDI r17, 0x01} (PC=0x0002, word 0xE011) & r17 $\leftarrow$ 0x01 \\
+\texttt{OUT PORTC, r17} (PC=0x0003, word 0xB918) & PORTC $\leftarrow$ 0x01 (00000001) \\
+\texttt{RCALL retardo} (PC=0x0004, word 0xD005) & llama a 0x000A \\
+\hline
+
+\multicolumn{2}{l}{\textbf{\texttt{suma.asm} — 12 pasos, estado final r16=0x2C, r18=0x01}} \\
+\hline
+\texttt{LDI r16, 200} (PC=0x0000, word 0xEC08) & r16 $\leftarrow$ 0xC8 \\
+\texttt{LDI r17, 100} (PC=0x0001, word 0xE614) & r17 $\leftarrow$ 0x64 \\
+\texttt{ADD r16, r17} (PC=0x0002, word 0x0F01) & 0x2C (00101100) C=1 Z=0 N=0 V=0 H=0 S=0 T=0 I=0 \\
+\texttt{STS 0x0100, r16} (PC=0x0003, word 0x9300) & {[}0x0100{]} $\leftarrow$ r16 = 0x2C \\
+\texttt{ADC r18, r19} (PC=0x0006, word 0x1F23) & 0x01 (00000001) C=0 Z=0 N=0 V=0 H=0 S=0 T=0 I=0 \\
+\hline
+
+\multicolumn{2}{l}{\textbf{\texttt{boton.asm} — 14 pasos, PC final 0x0008}} \\
+\hline
+\texttt{SBI DDRB, 1} (PC=0x0000, word 0x9A21) & DDRB[1] $\leftarrow$ 1 (0x02) \\
+\texttt{CBI DDRD, 2} (PC=0x0001, word 0x9852) & DDRD[2] $\leftarrow$ 0 (0x00) \\
+\texttt{IN r16, PIND} (PC=0x0002, word 0xB109) & r16 $\leftarrow$ PIND = 0x00 \\
+\texttt{SBRS r16, 2} (PC=0x0003, word 0xFF02) & r16{[}2{]} no cumple $\rightarrow$ no salta \\
+\texttt{OUT PORTB, r17} (PC=0x0008, word 0xB915) & PORTB $\leftarrow$ 0x00 (00000000) \\
+\hline
+
+\multicolumn{2}{l}{\textbf{\texttt{potenciometro.asm} — 10 pasos, estado final r18=0x09, r19=0x03}} \\
+\hline
+\texttt{LDI r16, 0x02} (PC=0x0000, word 0xE002) & r16 $\leftarrow$ 0x02 \\
+\texttt{STS ADMUX, r16} (PC=0x0001, word 0x9300) & {[}0x007C{]} $\leftarrow$ r16 = 0x02 \\
+\texttt{LDI r17, 0x40} (PC=0x0003, word 0xE410) & r17 $\leftarrow$ 0x40 \\
+\texttt{LDS r18, ADCL} (PC=0x0006, word 0x9120) & r18 $\leftarrow$ {[}0x0078{]} = 0x09 \\
+\texttt{LDS r19, ADCH} (PC=0x0008, word 0x9130) & r19 $\leftarrow$ {[}0x0079{]} = 0x03 \\
+\hline
+
+\multicolumn{2}{l}{\textbf{\texttt{interrupcion.asm} — 24 entradas (2 lotes de 12 pasos), PC final 0x0006, r17=0x77}} \\
+\hline
+\texttt{RJMP inicio} (PC=0x0000, word 0xC002) & salta a 0x0003 \\
+\texttt{SEI} (PC=0x0003, word 0x9478) & SEI (SREG=0x80) \\
+\texttt{SBI EIMSK, 0} (PC=0x0004, word 0x9AE8) & 0x3D{[}0{]} $\leftarrow$ 1 (0x01) \\
+\texttt{[INT] vector 0x0001} (PC=0x0006) & PC guardado=0x0006, salta al vector 0x0001, I=0 \\
+\texttt{LDI r17, 0x77} (PC=0x0001, word 0xE717) & r17 $\leftarrow$ 0x77 \\
+\texttt{RETI} (PC=0x0002, word 0x9518) & retorna a 0x0006 y habilita I \\
+\hline
+\end{longtable}
+
+\noindent\textbf{Resumen:} 8 escenarios y 102 filas de bitácora reales,
+generadas con \texttt{java -cp target/classes simulador.util.EjecutorConsola}.
+
+\subsection{Capturas de pantalla}
+
+Las siguientes capturas fueron tomadas por el equipo ejecutando la aplicación
+(\texttt{mvn -B javafx:run}) siguiendo \texttt{docs/guia\_capturas.md}.
+
+\captura{01.png}{Ventana principal en tema oscuro: paleta de componentes, editor con \texttt{parpadeo.asm}, lienzo con el circuito precargado (LED cableado a PB0) y panel de depuración.}
+
+\captura{02.png}{Ensamblaje correcto de \texttt{parpadeo.asm}: lista de errores vacía, ``6 palabras · inicio 0x0000'' en la barra y el listado generado en la pestaña inferior.}
+
+\captura{03.png}{Error de ensamblaje: mnemónico no reconocido reportado con su número de línea en la lista ERRORES y barra de estado en rojo.}
+
+\captura{04.png}{Ejecución paso a paso: primera instrucción (\texttt{LDI r16, 0x01}) registrada en la consola, PC y CICLOS avanzando y el registro r16 marcado como modificado en la depuración.}
+
+\captura{05.png}{Ejecución continua del ejemplo Parpadeo: el LED cableado a PB0 alterna en el lienzo mientras la consola registra cada instrucción del bucle.}
+
+\captura{06.png}{Editor de circuito: componente colocado desde la paleta (LED 2) con la etiqueta ``sin cable'' en ámbar y la advertencia de alimentación correspondiente en la consola.}
+
+\captura{07.png}{Cableado manual: cable trazado desde el terminal del ánodo hasta el pin PB0 del ATmega328P, con el cátodo cableado a GND.}
+
+\captura{08.png}{Advertencia de alimentación: un LED sin fuente no se enciende y el motivo exacto aparece en la consola de ejecución (una sola vez, deduplicada).}
+
+\captura{10.png}{Interruptor cableado a PD3: el programa lee \texttt{PIND} y enciende o apaga la salida según la posición del interruptor (cable en rojo cuando la red está en alto).}
+
+\captura{11.png}{Potenciómetro en el canal ADC2: al ajustar el cursor cambia la lectura que el programa recupera de \texttt{ADCL}/\texttt{ADCH} con \texttt{LDS}.}
+
+\captura{13.png}{Zoom y desplazamiento del lienzo: el circuito se amplía con los botones +/-- (o Ctrl+rueda) sin que se corte ningún componente ni el texto.}
+
+\captura{14.png}{Cambio de ejemplo con el lienzo modificado: diálogo de confirmación antes de reemplazar el circuito actual por el del ejemplo ``contador''.}
+
+\captura{15.png}{Depuración: registros r0--r31 y banderas SREG observados al ejecutar un programa, con los registros modificados resaltados.}
+
+\captura{17.png}{Reinicio de la CPU: PC, SP, ciclos, banderas y registros vuelven a su estado inicial tras pulsar ``Reiniciar''.}
+
+\subsection{Pruebas}
+
+El proyecto cuenta con \textbf{156 pruebas} en 7 suites, todas en verde
+(\texttt{mvn -B test} $\rightarrow$ \texttt{Tests run: 156, Failures: 0,
+Errors: 0, Skipped: 0}). La tabla resume casos representativos de los tres
+niveles más la suite del editor de circuito.
+
+\begin{longtable}{>{\footnotesize\raggedright\arraybackslash}p{0.30\textwidth}>{\footnotesize\raggedright\arraybackslash}p{0.14\textwidth}>{\footnotesize\raggedright\arraybackslash}p{0.20\textwidth}>{\footnotesize\raggedright\arraybackslash}p{0.15\textwidth}>{\footnotesize\raggedright\arraybackslash}p{0.07\textwidth}}
+\hline
+\textbf{Caso} & \textbf{Entrada} & \textbf{Esperado} & \textbf{Obtenido} & \textbf{Estado} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Caso} & \textbf{Entrada} & \textbf{Esperado} & \textbf{Obtenido} & \textbf{Estado} \\
+\hline
+\endhead
+
+\multicolumn{5}{l}{\textbf{Pruebas técnicas (unitarias)}} \\
+\hline
+\texttt{sumaConAcarreoDeEntrada} & \texttt{0xFF + 0x01 + C=1} & resultado 0x01, C=1 y Z=0 & 0x01, C=1, Z=0 & OK \\
+\texttt{banderas} & suma/resta de casos borde & C, Z, N, V, H, S según DS40002198A & coinciden & OK \\
+\texttt{sbiCbi} & \texttt{SBI/CBI} sobre un puerto & sólo el bit indicado cambia & bit aislado & OK \\
+\texttt{ldsSts} & \texttt{STS}/\texttt{LDS} de 2 palabras & PC avanza 2 y el dato se guarda & PC += 2 & OK \\
+\texttt{flancoDeSubidaInt0} & EICRA=01, EIMSK=01 y flanco & vector INT0 pendiente & vector 1 & OK \\
+\hline
+
+\multicolumn{5}{l}{\textbf{Pruebas de integración}} \\
+\hline
+\texttt{outEscribePuerto} & \texttt{OUT PORTB, r16} & el latch PORTB toma r16 & PORTB = r16 & OK \\
+\texttt{inLeePin} & \texttt{IN r16, PIND} con señal externa & r16 refleja el pin & coincide & OK \\
+\texttt{rcallRet} & \texttt{RCALL} + \texttt{RET} & la pila guarda y restaura PC & SP correcto & OK \\
+\hline
+
+\multicolumn{5}{l}{\textbf{Pruebas de sistema (con los .asm reales)}} \\
+\hline
+\texttt{parpadeoEnciendeLed} & \texttt{parpadeo.asm} & PB0 alterna en cada vuelta & alterna & OK \\
+\texttt{semaforoCambiaDeFaseConIntervalo} & \texttt{semaforo.asm} & secuencia 0x01$\rightarrow$0x02$\rightarrow$0x04, un LED por fase e intervalo $\geq$500 instr. & cumple & OK \\
+\texttt{contadorBinarioSeEscribeEnPortB} & \texttt{contador.asm} & DDRB=0x0F y la cuenta avanza de a uno en PB0--PB3 & cuenta en PORTB & OK \\
+\texttt{displayCuentaDelUnoAlNueve} & \texttt{display.asm} & secuencia exacta 1,\ldots,9,1 (nunca 0 ni A--F) & 1,\ldots,9,1 & OK \\
+\texttt{botonControlaLed} & \texttt{boton.asm} + señal en PD2 & el LED de PB1 sigue al botón & sigue & OK \\
+\texttt{sumaSeGuardaEnSram} & \texttt{suma.asm} (200+100) & 0x2C y 0x01 en 0x0100/0x0101 & guardado & OK \\
+\texttt{contadorUsandoTimer0} & desbordamiento de Timer0 & el ISR cuenta al menos 1 & cuenta & OK \\
+\hline
+
+\multicolumn{5}{l}{\textbf{Editor de circuito (modelo puro)}} \\
+\hline
+\texttt{ledSeEnciendeConPb0AltoYGnd} & PB0=1, cátodo a GND & LED encendido, etiqueta ``$\rightarrow$ PB0'' & coincide & OK \\
+\texttt{sinCableNoHayEfecto} & LED sin cablear & apagado + advertencia en consola & apagado y aviso & OK \\
+\texttt{botonEnPd2SeLeeEnPind} & botón a VCC en PD2 & pulsado lee 1, suelto flota & coincide & OK \\
+\texttt{potenciometroEscribeCanalAdc} & cursor 100\% en PC2 & señal analógica del canal 2 = 1023 & 1023 & OK \\
+\hline
+
+\multicolumn{5}{l}{\textbf{Circuitos de los ejemplos incluidos}} \\
+\hline
+\texttt{ejemploSemaforoCableaTresLedsDeColores} & \texttt{semaforo.asm} & 3 LEDs en PB0/PB1/PB2 con colores rojo, \'ambar y verde & coinciden & OK \\
+\texttt{ejemploSemaforoEnciendeUnLedPorFase} & fase activa del sem\'aforo & un solo LED encendido, el de la fase & un solo LED & OK \\
+\texttt{ejemploDisplayMuestraElDigito} & \texttt{display.asm} & el display dibuja 1, 5 y 9 con COM en GND & dibuja 1, 5, 9 & OK \\
+\texttt{ejemploContadorEnciendeLosLeds} & \texttt{contador.asm} con cuenta 5 & encendidos PB0 y PB2, apagados PB1 y PB3 & 0101 & OK \\
+\hline
+\end{longtable}
+
+\noindent Los casos anteriores son un resumen de \texttt{docs/pruebas.md};
+la suite completa está en \texttt{src/test/java/} y se ejecuta con
+\texttt{mvn -B test}.
+
+% =============================================================
+%           4. NIVEL DE ENTENDIMIENTO DEL CÓDIGO
+% =============================================================
+\section{Nivel de entendimiento del código}
+
+\subsection{Puertos de entrada/salida (\texttt{PuertosEntradaSalida})}
+
+El bloque implementa los tres puertos del ATmega328P (B, C y D) con sus tres
+registros por puerto:
+
+\begin{itemize}[leftmargin=1.4cm]
+  \item \texttt{DDRx} (dirección): 1 = pin como salida, 0 = pin como entrada.
+  \item \texttt{PORTx} (latch): valor que la CPU escribe; si el pin es salida
+        sale al circuito, si es entrada y está en 1 activa la resistencia de
+        \textit{pull-up}.
+  \item \texttt{PINx} (lectura): lo que la CPU ve al ejecutar \texttt{IN}.
+\end{itemize}
+
+La lectura de un pin sigue esta prioridad (código real):
+
+\lstinputlisting[language=Java,firstline=192,lastline=202,
+  caption={\texttt{PuertosEntradaSalida.java} líneas 192--202: prioridad de lectura de un pin}]{codigos/PuertosEntradaSalida.java}
+
+El circuito interactivo del lienzo \textbf{empuja} las señales externas con
+\texttt{escribirSenalExterna}; sólo tienen efecto sobre pines en modo
+entrada, igual que en el hardware real:
+
+\lstinputlisting[language=Java,firstline=236,lastline=245,
+  caption={\texttt{PuertosEntradaSalida.java} líneas 236--245: señal externa desde el circuito}]{codigos/PuertosEntradaSalida.java}
+
+\texttt{ResolvedorCircuito} recorre las redes cableadas y escribe la señal
+del nivel que la red tenga (ALTO, BAJO o FLOTANTE, esta última para limpiar
+la última señal al desconectar un cable). Cuando la CPU modifica un latch, un
+DDR o una señal, el bloque notifica a sus observadores
+(\texttt{ObservadorPuertos.puertosActualizados()}); la interfaz se suscribe y
+resuelve/vuelve a pintar el circuito, sin hilos ni temporizadores.
+
+\subsection{Unidad de almacenamiento (\texttt{AlmacenamientoDatos})}
+
+La unidad almacena en un solo objeto los cinco espacios del microcontrolador:
+los 32 registros generales, el espacio de E/S con los periféricos mapeados,
+la SRAM, la Flash y la EEPROM. Las constantes del mapa de memoria son las
+reales del ATmega328P:
+
+\lstinputlisting[language=Java,firstline=30,lastline=48,
+  caption={\texttt{AlmacenamientoDatos.java} líneas 30--48: mapa de memoria y arreglos internos}]{codigos/AlmacenamientoDatos.java}
+
+Puntos clave:
+
+\begin{itemize}[leftmargin=1.4cm]
+  \item \textbf{32 registros} (\texttt{registros[32]}) con acceso por índice
+        y validación.
+  \item \textbf{SRAM} de 2048 bytes (0x100--0x8FF) y \textbf{pila} que inicia
+        en el tope (\texttt{SP\_INICIAL = 0x8FF}) y crece hacia abajo, como en
+        el chip real.
+  \item \textbf{Flash} de 16384 palabras de 16 bits para el programa y
+        \textbf{EEPROM} de 1024 bytes para datos no volátiles.
+  \item \textbf{Periféricos mapeados:} cada dirección de E/S se registra con
+        \texttt{registrarPeriferico(dir, RegistroMapeado)}, de modo que una
+        escritura con \texttt{STS} o \texttt{OUT} al latch \texttt{PORTB}
+        produce inmediatamente el efecto físico correspondiente (y una lectura
+        de \texttt{PINB} devuelve el estado real de los pines).
+  \item Las direcciones 0x20--0x3F son accesibles con \texttt{IN}/\texttt{OUT}/
+        \texttt{SBI}/\texttt{CBI}; por encima (p.\ ej.\ \texttt{EICRA}=0x69,
+        \texttt{ADMUX}=0x7C) sólo con \texttt{LDS}/\texttt{STS}, igual que en el
+        manual.
+\end{itemize}
+
+\subsection{Unidad aritmético-lógica (\texttt{ProcesamientoSenales})}
+
+La ALU implementa suma con acarreo, resta con préstamo, operaciones lógicas,
+desplazamientos, rotaciones, incremento/decremento, complemento y \texttt{SWAP}.
+El núcleo es la suma, de la que derivan las banderas \textbf{C, Z, N, V, H}
+(y \textbf{S = N xor V}):
+
+\lstinputlisting[language=Java,firstline=86,lastline=97,
+  caption={\texttt{ProcesamientoSenales.java} líneas 86--97: suma con acarreo y cálculo de banderas}]{codigos/ProcesamientoSenales.java}
+
+\textbf{Reglas de cálculo de las banderas:}
+
+\begin{itemize}[leftmargin=1.4cm]
+  \item \textbf{C} (carry): bit 8 de la suma de 9 bits (o préstamo en restas);
+        también la fijan \texttt{LSL}, \texttt{LSR}, \texttt{ASR}, \texttt{ROL}
+        y \texttt{ROR}. \texttt{INC} y \texttt{DEC} \textbf{no} la modifican.
+  \item \textbf{Z} (zero): 1 si el resultado es 0.
+  \item \textbf{N} (negative): bit 7 del resultado.
+  \item \textbf{V} (overflow con signo): desborde de signo en suma/resta.
+  \item \textbf{H} (half carry): acarreo del nibble bajo (bit 3 a bit 4).
+  \item \textbf{S} (signo): \texttt{S = N xor V}.
+  \item \textbf{T} permanece en 0 y \textbf{I} gobierna las interrupciones.
+\end{itemize}
+
+El programa completo que ejemplifica estas reglas es \texttt{suma.asm}
+(c\'odigo real del proyecto, 12 l\'{i}neas):
+
+\lstinputlisting[language=avrasm,
+  caption={\texttt{suma.asm}: suma con acarreo (200 + 100) y guardado en la SRAM}]{codigos/suma.asm}
+
+\textbf{Ejemplo numérico real} (\texttt{suma.asm}: 200 + 100 = 300):
+\texttt{LDI r16, 200} (r16 = 0xC8) y \texttt{LDI r17, 100} (r17 = 0x64); al
+ejecutar \texttt{ADD r16, r17} la bitácora registra
+\texttt{0x2C (00101100) C=1 Z=0 N=0 V=0 H=0 S=0 T=0 I=0}: el resultado de 8
+bits es \texttt{0x2C} (44) y \textbf{C=1} indica que 300 (0x12C) desbordó el
+byte; el siguiente \texttt{ADC r18, r19} recoge ese acarreo como byte alto
+(r18 = 0x01), y el par 0x012C se guarda en la SRAM con dos \texttt{STS}.
+
+\subsection{Ciclo fetch--decode--execute (\texttt{Controlador})}
+
+El corazón del simulador es el método \texttt{paso()}, que implementa el ciclo
+clásico (código real, líneas 131--164):
+
+\lstinputlisting[language=Java,firstline=131,lastline=164,
+  caption={\texttt{Controlador.java} líneas 131--164: un paso del ciclo fetch--decode--execute}]{codigos/Controlador.java}
+
+\textbf{Ejemplo paso a paso con \texttt{parpadeo.asm}:} el programa completo
+que se desglosa es:
+
+\lstinputlisting[language=avrasm,
+  caption={\texttt{parpadeo.asm}: LED en PB0 que parpadea en un bucle infinito}]{codigos/parpadeo.asm}
+
+
+
+\begin{enumerate}[leftmargin=1.4cm]
+  \item \textbf{Fetch:} \texttt{leerPalabra(0x0000)} devuelve 0xE001 (y la
+        palabra siguiente 0x0000).
+  \item \textbf{Decode:} el \texttt{Decodificador} reconoce
+        \texttt{0xE001} como \texttt{LDI r16, 0x01} (1 palabra).
+  \item \textbf{Execute:} r16 toma 0x01; el ciclo se incrementa (1 ciclo por
+        instrucción) y avanza el Timer0.
+  \item Siguiente paso: \texttt{SBI DDRB, 0} configura el pin PB0 como salida
+        (DDRB[0] $\leftarrow$ 1); luego \texttt{OUT PORTB, r16} escribe el
+        latch (PORTB $\leftarrow$ 0x01), lo que el \texttt{ResolvedorCircuito}
+        traduce en nivel ALTO sobre la red del LED, que se enciende en el
+        lienzo.
+  \item \texttt{RJMP ciclo} regresa a 0x0002 y el bucle se repite: cada vuelta
+        alterna PORTB entre 0x01 y 0x00, produciendo el parpadeo observado en
+        la captura 05.
+\end{enumerate}
+
+El mismo mecanismo, ante una interrupción pendiente con \texttt{I=1}, salta al
+vector correspondiente guardando el PC en la pila (como se ve en el escenario
+\texttt{interrupcion.asm} de la bitácora: \texttt{PC guardado=0x0006, salta al
+vector 0x0001} y \texttt{RETI} retorna re-habilitando \texttt{I}).
+
+% =============================================================
+%                 5. USO DE INTELIGENCIA ARTIFICIAL
+% =============================================================
+\section{Uso de inteligencia artificial}
+
+\subsection{Herramienta y forma de uso}
+
+El equipo utilizó el asistente de código \textbf{OpenCode} (agente de
+programación con acceso a los archivos del proyecto y a la terminal) durante
+todas las fases de la práctica: preparación del proyecto Maven, diseño e
+implementación de las clases del modelo, redacción de las pruebas JUnit,
+construcción de la interfaz JavaFX y del editor de circuito interactivo,
+corrección de defectos detectados por las pruebas y redacción de la
+documentación en \texttt{docs/}. Las decisiones de diseño y los encodings de
+las instrucciones se validaron contra el manual oficial del microcontrolador
+(AVR Instruction Set Manual DS40002198A), no contra la memoria del modelo.
+
+Para las piezas que se documentan en esta secci\'on el equipo adem\'as
+formul\'o prompts a dos asistentes conversacionales: \textbf{DeepSeek} en las
+capturas 18--25 y \textbf{Gemini} en las capturas 26--27. Todos est\'an
+redactados sobre el microcontrolador real del proyecto (ATmega328P, ADC de
+10 bits, memorias de 32~KB, 2~KB y 1~KB, paquetes \texttt{simulador.*}), con
+el mismo alcance que el c\'odigo; el registro en prosa de los prompts que
+dieron lugar a decisiones y entregables qued\'o en \texttt{docs/prompts.md}.
+
+\subsection{Prompts utilizados}
+
+Las diez capturas siguientes contin\'uan la serie de \texttt{docs/capturas/}
+con los prompts formulados a los asistentes: definici\'on del proyecto,
+arquitectura, cada una de las clases, la interfaz, la suite de pruebas y el
+borrador del reporte.
+
+\captura{18.png}{Definici\'on del proyecto: elecci\'on del ATmega328P, su arquitectura (n\'ucleo AVR de 8 bits, Harvard, 32 registros, Flash de 32~KB, SRAM de 2~KB, EEPROM de 1~KB, GPIO y ADC de 10 bits) y qu\'e partes se van a simular, sin timers ni UART.}
+
+\captura{19.png}{Arquitectura de software: la clase \texttt{Controlador} del paquete \texttt{simulador.controlador} coordina a \texttt{PuertosEntradaSalida}, \texttt{ProcesamientoSenales}, \texttt{AlmacenamientoDatos}, \texttt{Ensamblador} y \texttt{Decodificador}, con diagrama de clases en Mermaid o PlantUML.}
+
+\captura{20.png}{Clase \texttt{PuertosEntradaSalida}: pines digitales D0--D13 y anal\'ogicos A0--A5 con ADC de 10 bits (0--1023), enum de modos, m\'etodos de lectura/escritura y excepciones propias.}
+
+\captura{21.png}{Clase \texttt{ProcesamientoSenales}: conversi\'on a voltaje con referencia de 5~V (\texttt{V = lectura * 5.0 / 1023}), filtro de media m\'ovil, umbrales alto/bajo con hist\'eresis y c\'alculo de m\'inimo, m\'aximo y promedio.}
+
+\captura{22.png}{Clase \texttt{AlmacenamientoDatos}: las tres memorias del ATmega328P, SRAM de 2~KB como buffer circular, Flash de 32~KB con \texttt{volcarAFlash()} y EEPROM de 1024 bytes con \texttt{escribirEEPROM()}.}
+
+\captura{23.png}{Clases \texttt{Ensamblador} y \texttt{Decodificador}: ensamblador AVR simplificado (\texttt{LDI}, \texttt{MOV}, \texttt{ADD}, \texttt{IN}, \texttt{OUT}, \texttt{RJMP}) a opcodes de 16 bits con etiquetas y comentarios, y decodificaci\'on de un opcode a la instrucci\'on correspondiente.}
+
+\captura{24.png}{Interfaz JavaFX: ventana titulada ``Simulador de Microcontrolador · ATmega328P · Pr\'actica 3'' con botones Iniciar/Detener/Reiniciar, circuito interactivo, gr\'afica del ADC en tiempo real, slider del umbral y tabla de \'ultimos registros.}
+
+\captura{25.png}{Clase \texttt{Controlador}: integra las piezas anteriores con \texttt{inicializar()} y un ciclo \texttt{ejecutarCiclo()}, estado con enum (APAGADO/EJECUTANDO/ERROR), ejecuci\'on peri\'odica y una clase \texttt{Main} de ejemplo para consola.}
+
+\captura{26.png}{Suite de pruebas con JUnit 5: las suites de \texttt{PuertosEntradaSalida}, \texttt{ProcesamientoSenales}, \texttt{AlmacenamientoDatos}, \texttt{Ensamblador}, \texttt{Decodificador} y \texttt{Controlador}, con la tabla de casos solicitada.}
+
+\captura{27.png}{Reporte final: secciones del informe (portada, objetivo, introducci\'on, definici\'on del proyecto, dise\~no de software y explicaci\'on del c\'odigo por clase).}
+
+\subsection{Revisión y comprensión del código generado}
+
+El equipo no aceptó el código generado de forma automática: cada módulo se
+revisó, se ejecutó contra las pruebas y se corrigieron los defectos que
+aparecieron. Los bugs encontrados (bit 8 perdido en el registro origen del
+decodificador, máscara incorrecta de instrucciones de un operando, PC de
+\texttt{LDS}/\texttt{STS}, restricción falsa de \texttt{MOV}, literales con
+guion bajo) están documentados en \texttt{docs/pruebas.md} y en
+\texttt{docs/entendimiento\_codigo.md}, junto con la prueba que los detectó y
+la corrección aplicada. Ese proceso —escribir la prueba, ver fallar el código,
+corregir el código y no la aserción— fue el que permitió entender de verdad
+lo generado.
+
+% =============================================================
+%                    6. REFLEXIONES FINALES
+% =============================================================
+\section{Reflexiones finales}
+
+\subsection{Nivel de programación requerido para estos simuladores}
+
+Construir un simulador exige programación de nivel intermedio-avanzado en el
+lenguaje empleado: manejo de arreglos y estructuras de datos (mapas de
+direcciones, \textit{union-find} para las redes del circuito), programación
+orientada a objetos con interfaces y observadores, manejo de bits y máscaras
+para decodificar instrucciones de 16 bits, manejo de excepciones y errores de
+dominio, y diseño de pruebas automatizadas. No se requiere ninguna tecnología
+exótica: sí requiere rigor, porque un desplazamiento de bit mal colocado o un
+PC que avanza una palabra de más produce resultados silenciosamente
+incorrectos. La buena noticia es que el mismo rigor es el que se necesita
+para cualquier sistema real: un simulador es, en esencia, un programa
+corriente bien especificado y bien probado.
+
+\subsection{Trabajo en equipo en el diseño e implementación de un procesador}
+
+El diseño de un procesador no es un trabajo individual: obliga a repartir
+responsabilidades (ensamblador y decodificador, ALU y banderas, memoria y
+puertos, interfaz, pruebas, documentación) y a mantener un contrato común
+entre ellas: el mapa de memoria, el formato de las instrucciones y el
+comportamiento de las banderas deben ser idénticos en todos los módulos. El
+punto crítico del equipo fue la integración: las decisiones tomadas en un
+módulo sólo se validan cuando todo el sistema corre junto (las 156 pruebas y
+la bitácora de los ocho programas son la evidencia de esa integración). El
+trabajo en equipo aquí no es repartir archivos y juntarlos al final, sino
+acordar primero las interfaces y verificar después que cada pieza cumple su
+parte.
+
+\subsection{Mensaje a los estudiantes que cursarán esta experiencia educativa
+el próximo año}
+
+Empiecen por las pruebas, no por la interfaz: un módulo sin pruebas es un
+módulo que no saben si funciona. Usen el manual del microcontrolador como
+fuente de verdad en lugar de recordar codificaciones; cuando algo no cuadre,
+primero sospechen de su código y no de la prueba. Documenten las decisiones
+mientras las toman (el archivo de diseño se ahorra semanas de relectura), y
+no dejen el reporte para el final: la bitácora y las capturas se generan
+sobre la marcha.
+
+\subsection{Comprensión del código y temas no vistos en clase}
+
+Para esta práctica fue necesario aprender por cuenta propia varios temas que no
+se ven completos en clase: el \textbf{lenguaje ensamblador AVR} y su
+sintaxis (etiquetas, directivas \texttt{.org}, comentarios), la
+\textbf{codificación de instrucciones} de 16 bits según el manual DS40002198A
+(cómo se distribuyen los campos Rd/Rr/K en cada formato), el sistema de
+\textbf{interrupciones} (vectores, bandera I, guardado del PC en la pila,
+\texttt{RETI}), el funcionamiento del \textbf{convertidor analógico-digital}
+(ADMUX, ADCSRA, lectura de ADCL/ADCH en dos accesos), el uso de
+\textbf{JavaFX} para construir una interfaz (escenas, controles, CSS único,
+animación) y el diseño de un \textbf{editor de circuitos} (colocación de
+componentes, cableado entre terminales y resolución de redes eléctricas con
+\textit{union-find}).
+
+\begin{requisito}[title={\sffamily\textbf{Reflexiones individuales}}]
+\textbf{Yadid Asiel Soto Hernández (zS24006887).}
+Antes de esta práctica yo veía el ensamblador como una lista de mnemónicos que
+había que memorizar. Entender por qué \texttt{LDI} sólo acepta los registros
+\texttt{r16}--\texttt{r31}, por qué \texttt{LDS} ocupa dos palabras de Flash o
+por qué \texttt{INC} deja intacta la bandera de acarreo cambió eso: cada
+instrucción es una decisión de diseño justificada en el manual DS40002198A.
+Me llevo que la documentación oficial no es un rescate de emergencia, sino la
+única fuente que no puede contradecirse.\par
+
+\textbf{Jose de Jesus Berman Islas (zS24006897).}
+Lo que más me costó fue aceptar que la prueba manda: resistimos la tentación de
+relajar las aserciones cuando el código falló, y así salieron defectos que
+nunca habríamos visto leyendo el código —el bit 8 perdido en
+\texttt{registroOrigen}, la máscara \texttt{0xFF00} y el PC de
+\texttt{LDS}/\texttt{STS}. Aprendí que depurar no es adivinar, es construir la
+observación correcta; y que un módulo sin pruebas no está terminado, sólo está
+escrito.\par
+
+\textbf{Miguel Alejandro Damian Bumas (zS24021396).}
+Me quedó claro que el mapa de memoria, el formato de las instrucciones y las
+banderas tienen que coincidir exactamente en todos los módulos: si una pieza
+se desvía un bit, el programa sigue corriendo sin quejarse y entrega
+resultados falsos. Por eso el trabajo en equipo no es repartir archivos, sino
+acordar el contrato entre módulos y verificarlo con las 156 pruebas; y mostrar
+la CPU entera —32 registros, banderas de \texttt{SREG}, SRAM y pines— es lo que
+convierte un programa que ejecuta en uno que enseña.
+\end{requisito}
+
+% =============================================================
+%                          ANEXOS
+% =============================================================
+\newpage
+\section*{Anexo A. Bitácora completa de ejecución}
+\addcontentsline{toc}{section}{Anexo A. Bitácora completa de ejecución}
+
+\noindent Tabla completa generada desde \texttt{docs/evidencia\_ejecucion.md}
+(8 escenarios, 102 filas reales del \texttt{LoggerEjecucion}).
+
+\input{anexo_evidencia}
+
+\end{document}

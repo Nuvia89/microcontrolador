@@ -1,0 +1,380 @@
+/* ============================================================
+   estilos.css — tema oscuro del simulador (Práctica 3)
+   Fondo #121212–#1E1E1E, paneles #252526, texto blanco.
+   Es el único archivo de estilos del proyecto.
+   ============================================================ */
+
+.root {
+    -fx-font-family: "Segoe UI", "Ubuntu", "SansSerif";
+    -fx-font-size: 14px;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* ------------------------------- Contenedores ---------------------------- */
+.pantalla {
+    -fx-background-color: #121212;
+}
+
+.panel {
+    -fx-background-color: #252526;
+    -fx-background-radius: 6;
+    -fx-padding: 8;
+}
+
+.panel-borde {
+    -fx-background-color: #252526;
+    -fx-background-radius: 6;
+    -fx-border-color: #3C3C3C;
+    -fx-border-radius: 6;
+    -fx-padding: 8;
+}
+
+.barra {
+    -fx-background-color: #1E1E1E;
+    -fx-background-radius: 0;
+    -fx-padding: 8 12 8 12;
+    -fx-spacing: 8;
+    -fx-border-color: #3C3C3C;
+    -fx-border-width: 0 0 1 0;
+}
+
+/* --------------------------------- Texto -------------------------------- */
+.titulo {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFFFFF;
+}
+
+.subtitulo {
+    -fx-font-size: 13px;
+    -fx-text-fill: #FFFFFF;
+}
+
+.etiqueta {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+}
+
+.etiqueta-tenue {
+    -fx-fill: #FFFFFF;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12px;
+}
+
+.valor {
+    -fx-text-fill: #4EC9B0;
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
+}
+
+.error-texto {
+    -fx-text-fill: #F48771;
+}
+
+/* -------------------------------- Botones ------------------------------- */
+.boton {
+    -fx-background-color: #3C3C3C;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-radius: 4;
+    -fx-padding: 6 14 6 14;
+    -fx-cursor: hand;
+}
+.boton:hover { -fx-background-color: #4E4E4E; }
+.boton:pressed { -fx-background-color: #2D2D2D; }
+.boton:disabled { -fx-opacity: 0.45; }
+
+.boton-primario {
+    -fx-background-color: #0E639C;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-radius: 4;
+    -fx-padding: 6 14 6 14;
+    -fx-cursor: hand;
+}
+.boton-primario:hover { -fx-background-color: #1177BB; }
+
+.boton-peligro {
+    -fx-background-color: #A1260D;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-radius: 4;
+    -fx-padding: 6 14 6 14;
+    -fx-cursor: hand;
+}
+.boton-peligro:hover { -fx-background-color: #C42B1C; }
+
+.boton-tablero {
+    -fx-background-color: #333333;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-radius: 3;
+    -fx-font-size: 11px;
+    -fx-cursor: hand;
+}
+.boton-tablero:hover { -fx-background-color: #444444; }
+
+/* ------------------------- Editor y consola (texto) ---------------------- */
+.editor, .consola, .listado {
+    -fx-control-inner-background: #1E1E1E;
+    -fx-background-color: #1E1E1E;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-highlight-fill: #264F78;
+    -fx-highlight-text-fill: #FFFFFF;
+    -fx-border-color: #3C3C3C;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+.editor .content, .consola .content, .listado .content {
+    -fx-background-color: #1E1E1E;
+}
+.consola {
+    -fx-text-fill: #4EC9B0;
+    -fx-font-size: 12px;
+}
+
+.errores {
+    -fx-background-color: #1E1E1E;
+    -fx-control-inner-background: #1E1E1E;
+    -fx-text-fill: #F48771;
+    -fx-border-color: #3C3C3C;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+.errores .list-cell {
+    -fx-background-color: #1E1E1E;
+    -fx-text-fill: #F48771;
+    -fx-padding: 3 6 3 6;
+}
+.errores .list-cell:selected {
+    -fx-background-color: #264F78;
+}
+
+/* ------------------------- Paneles de depuración ------------------------- */
+.registro {
+    -fx-background-color: #1E1E1E;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-font-size: 12px;
+    -fx-padding: 2 4 2 4;
+    -fx-background-radius: 3;
+    -fx-alignment: center;
+}
+.registro.modificado {
+    -fx-background-color: #264F78;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.banderas .bandera {
+    -fx-background-color: #1E1E1E;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-font-size: 12px;
+    -fx-padding: 3 6 3 6;
+    -fx-background-radius: 3;
+}
+.banderas .bandera.activa {
+    -fx-background-color: #0E639C;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.seccion-titulo {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* ----------------------------- Tablero (board) --------------------------- */
+.tablero {
+    -fx-background-color: #1A1A1A;
+    -fx-background-radius: 6;
+    -fx-border-color: #3C3C3C;
+    -fx-border-radius: 6;
+}
+
+.chip {
+    -fx-fill: #1B1B1D;
+    -fx-stroke: #555555;
+    -fx-stroke-width: 2;
+}
+
+.chip-etiqueta {
+    -fx-fill: #FFFFFF;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.pin {
+    -fx-fill: #888888;
+}
+
+.pin-texto {
+    -fx-fill: #FFFFFF;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 9px;
+    -fx-font-family: "Consolas", monospace;
+}
+
+.cable {
+    -fx-stroke: #6A6A6A;
+    -fx-stroke-width: 3;
+}
+.cable-alto {
+    -fx-stroke: #E05050;
+    -fx-stroke-width: 3;
+}
+
+.led {
+    -fx-fill: #4A1F1F;
+    -fx-stroke: #000000;
+    -fx-stroke-width: 1.5;
+}
+.led-encendido {
+    -fx-fill: #FF5252;
+    -fx-stroke: #7F1D1D;
+}
+
+.resistencia {
+    -fx-fill: #C8B48A;
+    -fx-stroke: #6B5B3A;
+}
+
+.segmento-apagado { -fx-fill: #3A1414; }
+.segmento-encendido { -fx-fill: #FF5252; }
+.display-fondo { -fx-fill: #111111; -fx-stroke: #444444; }
+
+.potenciometro .track { -fx-background-color: #3C3C3C; }
+.potenciometro .thumb { -fx-background-color: #0E639C; }
+
+.chip-fondo-tablero {
+    -fx-background-color: #1E1E1E;
+}
+
+/* ----------------------------- Barra de estado --------------------------- */
+.barra-estado {
+    -fx-background-color: #007ACC;
+    -fx-text-fill: #FFFFFF;
+    -fx-padding: 5 12 5 12;
+    -fx-font-size: 12px;
+}
+.barra-estado.error {
+    -fx-background-color: #A1260D;
+}
+
+/* ------------------------------- Scrollbars ------------------------------ */
+.scroll-bar {
+    -fx-background-color: #1E1E1E;
+}
+.scroll-bar .thumb {
+    -fx-background-color: #3C3C3C;
+    -fx-background-radius: 4;
+    -fx-border-width: 2;
+}
+.scroll-bar .increment-button, .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+}
+
+.split-pane {
+    -fx-background-color: #121212;
+}
+.split-pane > .split-pane-divider {
+    -fx-background-color: #3C3C3C;
+    -fx-padding: 0 1 0 1;
+}
+
+/* --------------------------------- Tabs --------------------------------- */
+.tab-pane .tab-header-area .tab {
+    -fx-background-color: #252526;
+    -fx-text-fill: #FFFFFF;
+}
+.tab-pane .tab:selected {
+    -fx-background-color: #0E639C;
+}
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: #FFFFFF;
+}
+.tab-content-area {
+    -fx-background-color: #252526;
+}
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: #1E1E1E;
+}
+.tab .tab-label {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+}
+
+/* --------------------------- Editor de circuito -------------------------- */
+.paleta {
+    -fx-background-color: #252526;
+}
+.paleta-item {
+    -fx-background-color: #2D2D30;
+    -fx-background-radius: 5;
+    -fx-border-color: #3C3C3C;
+    -fx-border-radius: 5;
+    -fx-cursor: hand;
+}
+.paleta-item:hover {
+    -fx-background-color: #37373D;
+    -fx-border-color: #0E639C;
+}
+
+.scroll-lienzo {
+    -fx-background-color: #121212;
+    -fx-background: #121212;
+}
+.scroll-lienzo > .viewport {
+    -fx-background-color: #1B1B1D;
+}
+
+.barra-zoom {
+    -fx-background-color: #1E1E1E;
+    -fx-border-color: #3C3C3C;
+    -fx-border-width: 0 0 1 0;
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+}
+
+.combo-ejemplos {
+    -fx-background-color: #2D2D30;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-radius: 4;
+}
+.combo-ejemplos > .list-cell {
+    -fx-text-fill: #FFFFFF;
+    -fx-background-color: transparent;
+}
+.combo-popup .list-view {
+    -fx-background-color: #2D2D30;
+}
+.combo-popup .list-cell {
+    -fx-text-fill: #FFFFFF;
+    -fx-background-color: #2D2D30;
+}
+.combo-popup .list-cell:hover {
+    -fx-background-color: #0E639C;
+}
+.combo-popup .list-cell:filled:selected {
+    -fx-background-color: #0E639C;
+    -fx-text-fill: #FFFFFF;
+}
+
+/* --------------------- Panel de depuración / memoria -------------------- */
+.panel-depuracion, .panel-depuracion .seccion-titulo {
+    -fx-text-fill: #FFFFFF;
+}
+.panel-depuracion {
+    -fx-background-color: #252526;
+}
+.panel-depuracion .list-view, .panel-depuracion .text-area {
+    -fx-background-color: #1E1E1E;
+    -fx-control-inner-background: #1E1E1E;
+    -fx-text-fill: #FFFFFF;
+}
+.memoria {
+    -fx-background-color: #1E1E1E;
+    -fx-control-inner-background: #1E1E1E;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-font-size: 12px;
+}
